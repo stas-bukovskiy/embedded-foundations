@@ -1,3 +1,13 @@
 build/
 .cache/
 .DS_Store
+
+# STM32CubeIDE: build output and files local to one machine
+Debug/
+Release/
+.metadata/
+.settings/
+*.launch
+
+# Local backup copies (git history replaces them)
+/projects/*/*-backup-*/

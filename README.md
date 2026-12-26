@@ -1,6 +1,6 @@
 # embedded-foundations
 
-Phase 1 exercises: C and embedded C++ foundations.
+C and embedded foundations: small tested C modules and first STM32 / ESP32 projects.
 
 ## Layout
 
@@ -10,6 +10,7 @@ Phase 1 exercises: C and embedded C++ foundations.
 | `libs/<module>/include/` | Public header (`.h`) — the module's API |
 | `libs/<module>/src/` | Implementation (`.c`) |
 | `libs/<module>/test/` | Unit tests that run on your Mac/PC |
+| `projects/` | Small firmware projects (STM32G474, ESP32-S3), one folder each |
 | `cmake/` | Cross-compile toolchain files (Week 5) |
 | `bare/` | Bare-metal Cortex-M programs (Week 5) |
 | `third_party/unity/` | Unity test framework (git submodule) |
