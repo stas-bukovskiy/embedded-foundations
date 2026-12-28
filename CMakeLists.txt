@@ -34,5 +34,6 @@ enable_testing()
 
 # --- Modules: add one line per new library ---
 add_subdirectory(libs/bits)
+add_subdirectory(libs/filter)
 # add_subdirectory(libs/strutil)   # Week 1
 # add_subdirectory(libs/ringbuf)   # Week 4

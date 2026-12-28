@@ -22,7 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
-
+#include <filter.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -95,17 +95,26 @@ int main(void)
   MX_ADC1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  static char buffer[7]; // 4 digits + \n + \r + \0
+  static char buffer[12]; // 4 digits + " " + 4 digits + \n + \r + \0
 
-  const uint32_t send_period = 500u;
+  const uint32_t send_period = 100u;
   uint32_t last_send = 0u;
 
   const uint32_t blink_period = 500u;
-   uint32_t last_blink = 0u;
+  uint32_t last_blink = 0u;
 
-   if (HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED) != HAL_OK) {
-	   Error_Handler();
-   }
+  const uint32_t read_period = 50u;
+  uint32_t last_read= 0u;
+
+  if (HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED) != HAL_OK) {
+	  Error_Handler();
+  }
+
+  static filter_t adc_filter;
+  filter_init(&adc_filter);
+
+  uint16_t adc_value_raw = 0u;
+  uint16_t adc_value_filtered = 0u;
 
   /* USER CODE END 2 */
 
@@ -114,8 +123,9 @@ int main(void)
   while (1)
   {
 	  uint32_t now = HAL_GetTick();
-	  if (now - last_send >= send_period) {
-		  last_send = now;
+
+	  if (now - last_read >= read_period) {
+		  last_read = now;
 
 		  if (HAL_ADC_Start(&hadc1) != HAL_OK) {
 			  Error_Handler();
@@ -123,10 +133,15 @@ int main(void)
 		  if (HAL_ADC_PollForConversion(&hadc1, 10u) != HAL_OK) {
 			  Error_Handler();
 		  }
-		  uint16_t adc_value_raw = HAL_ADC_GetValue(&hadc1);
+		  adc_value_raw = HAL_ADC_GetValue(&hadc1);
+		  adc_value_filtered = filter_update(&adc_filter, adc_value_raw);
+	  }
 
-		  int len = snprintf(buffer, sizeof buffer, "%lu\r\n", (unsigned long)adc_value_raw);
-		  if (len > 0) {
+	  if (now - last_send >= send_period) {
+		  last_send = now;
+
+		  int len = snprintf(buffer, sizeof buffer, "%lu %lu\r\n", (unsigned long)adc_value_raw, (unsigned long)adc_value_filtered);
+		  if (len > 0 && (size_t)len < sizeof buffer){
 			  if (HAL_UART_Transmit(&huart1, (const uint8_t *)buffer, len, 10u) != HAL_OK) {
 			  	  Error_Handler();
 		  	  }
